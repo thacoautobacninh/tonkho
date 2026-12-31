@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Quản trị tồn kho xe</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1420);--ink:light-dark(#0d1b2b,#e9eff6);--mute:light-dark(#53616f,#a3b1c0);--blue:light-dark(#00488f,#7db8f5);--field:light-dark(#00488f,#0a2f57);--soft:light-dark(#e6f0fa,#13263c);--line:light-dark(#cfd9e3,#2a3b4e);--red:light-dark(#b3201b,#ff8f86);--redbg:light-dark(#fde8e4,#43201f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1280px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.25}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:500}
+button:hover{border-color:var(--blue)}button.pri{background:var(--field);border-color:var(--field);color:#fff}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{min-height:44px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px}
+:focus-visible{outline:3px solid #f2a200;outline-offset:1px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-weight:600;text-align:left;color:var(--mute);white-space:nowrap}th,td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right}.mute{color:var(--mute)}.vin{white-space:nowrap}
+.link{all:unset;cursor:pointer;color:var(--blue);font-weight:600}.link:hover{text-decoration:underline}.link:focus-visible{outline:3px solid #f2a200}
+.sw{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #8a939d;vertical-align:-2px;margin-right:6px}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:500;background:var(--soft);white-space:nowrap}.tag.warn{background:var(--redbg);color:var(--red)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--field);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-block:18px 12px}
+h1{font-size:27px;line-height:1.15}#src{font-size:14px;opacity:.92}#src b{font-weight:600}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#who{font-size:14px;margin-right:6px}header button{background:transparent;color:#fff;border-color:#ffffff80}header button:hover{border-color:#fff}
+nav{display:flex;overflow-x:auto;gap:4px}nav a{flex:none;color:#fff;text-decoration:none;padding:11px 14px;font-weight:500;border-radius:6px 6px 0 0}nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-block:26px 60px}
+</style>
+<style>
+#gate{min-height:100vh;display:grid;grid-template-columns:1fr minmax(320px,460px) 1fr;align-content:center;background:var(--field);padding:24px 16px}
+#gate>div{grid-column:2;background:var(--bg);border-radius:10px;padding:26px}#gate h1{margin-bottom:4px}#gate form,.pane{background:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:12px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px;border:0;padding:0;margin:0}.chk legend{padding:0;font-size:14px;margin-bottom:4px}.chk label{display:flex;gap:7px;align-items:center;min-height:36px}.chk input{width:20px;min-height:20px;height:20px}
+.err{color:var(--red);font-weight:600}
+</style>
+<div id="gate"><div><h1>Quản trị tồn kho xe</h1><p class="mute">THACO AUTO Bắc Ninh</p>
+ <form id="f-login"><label>Tên đăng nhập<input id="l-user" autocomplete="username" autocapitalize="none" required></label><label>Mật khẩu<input id="l-pass" type="password" autocomplete="current-password" required></label><button class="pri">Đăng nhập</button><button type="button" id="to-reg">Nhân sự bán hàng đăng ký tài khoản</button></form>
+ <form id="f-reg" hidden><label>Họ tên<input id="r-name" autocomplete="name" maxlength="80" required></label><label>Tên đăng nhập (chữ không dấu, số)<input id="r-user" autocomplete="username" autocapitalize="none" required></label><label>Mật khẩu (từ 8 ký tự)<input id="r-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+  <label id="r-codeb" hidden>Mã kích hoạt<input id="r-code" autocomplete="off"></label><label id="r-unitb">Showroom<select id="r-unit"></select></label><fieldset class="chk" id="r-brands"></fieldset><button class="pri" id="r-go">Gửi đăng ký</button><button type="button" id="to-login">Quay lại đăng nhập</button></form>
+ <p id="g-msg" role="status" style="margin-top:12px"></p></div></div>
+<div id="app" hidden>
+<header><div class="in">
+ <div class="top"><div><h1>Quản trị tồn kho xe</h1><p id="src" role="status">Đang tải số liệu…</p></div><div class="who"><span id="who"></span><button id="reload" hidden>Lấy số liệu mới</button><button id="b-pass">Đổi mật khẩu</button><button id="logout">Đăng xuất</button></div></div>
+ <nav aria-label="Các mục"><a href="#tong-quan">Tổng quan</a><a href="#xe">Danh sách xe</a><a href="#hop-dong" class="mgr">Hợp đồng chờ xe</a><a href="#doi-chieu" class="mgr">Đối chiếu</a><a href="#tai-khoan" class="mgr">Tài khoản<span id="pend"></span></a></nav>
+</div></header>
+<main class="in">
+<style>
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);background:var(--soft);border-radius:8px;margin-block:18px 34px;overflow:hidden}
+.kpi button{all:unset;box-sizing:border-box;cursor:pointer;padding:16px 18px}.kpi button:hover{background:light-dark(#d5e6f6,#1b3350)}.kpi button:focus-visible{outline:3px solid #f2a200;outline-offset:-3px}
+.kpi b{display:block;font-size:34px;line-height:1.1;font-weight:700;color:var(--blue)}.kpi .bad b{color:var(--red)}.kpi span{font-size:14px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:34px 44px}.two h2{margin-bottom:10px}.two p{font-size:14px;margin-top:10px}
+#matrix td,#matrix th{padding-block:12px}#matrix td{font-size:17px}#matrix tr:last-child>*{font-weight:700;border:0}
+.bar{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:128px 1fr 44px;gap:10px;align-items:center;padding:7px 0;font-size:14px}.bar:focus-visible{outline:3px solid #f2a200}
+.bar i{display:flex;height:22px;border-radius:3px;overflow:hidden;background:var(--blue)}.bar i.hot{background:var(--red)}.bar i.un{background:#8a96a3}.bar b{text-align:right}.bar:hover{color:var(--blue)}
+#models{columns:2;column-gap:44px}#models .bar{break-inside:avoid}#models i{border:1px solid #8a939d}#models u{display:block;height:100%}
+section>h2{margin-bottom:6px}
+@media(max-width:760px){.two{grid-template-columns:1fr}#models{columns:1}.kpi{grid-template-columns:1fr 1fr}.kpi button:first-child{grid-column:1/-1}.kpi b{font-size:28px}}
+</style>
+<section id="v-tong-quan">
+ <h2 id="lead"></h2><p class="mute" id="lead2"></p>
+ <div class="kpi" id="kpi"></div>
+ <div class="two"><div><h2>Tồn theo thương hiệu và showroom</h2><div class="scroll"><table id="matrix"></table></div><p class="mute" id="mnote"></p></div>
+ <div><h2>Tuổi tồn</h2><div id="ages"></div><p class="mute">Tính từ ngày đơn vị nhận xe trong Trang tính73. Xe chưa có trong báo cáo đó được xếp vào nhóm chưa rõ ngày nhận.</p></div></div>
+ <h2 style="margin:36px 0 8px">Tồn theo dòng xe và màu</h2><div id="models"></div>
+</section>
+<style>
+.fil{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:10px;margin-block:14px}.fil label{font-size:13px;color:var(--mute)}.fil input,.fil select{color:var(--ink);font-size:16px}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.act p{flex:1 1 200px;font-weight:600}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg [aria-pressed=true]{background:var(--field);color:#fff}
+#cars td:nth-child(6),#cars td:nth-child(7){white-space:nowrap}#cars tbody tr{cursor:pointer}#cars tbody tr:hover{background:var(--soft)}
+.pg{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+@media(max-width:760px){.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}
+#cars.stack thead{display:none}#cars.stack tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}#cars.stack td{border:0;padding:0}#cars.stack td:nth-child(n+3):nth-child(even){text-align:right}}
+</style>
+<section id="v-xe" hidden>
+ <h2>Danh sách xe</h2>
+ <div class="fil">
+  <label>Tìm số khung, số máy, dòng xe, khách, đơn hàng<input id="q" type="search" autocomplete="off"></label>
+  <label>Tình trạng<select id="f-st"><option value="ton">Còn tồn</option><option value="trong">Còn tồn, chưa ai giữ</option><option value="giu">Đang giữ</option><option value="ban" class="mgr">Đã có khách hoặc đã điều chuyển</option><option value="all" class="mgr">Tất cả xe</option></select></label>
+  <label>Thương hiệu<select id="f-brand"></select></label><label>Showroom<select id="f-unit"></select></label>
+  <label>Dòng xe<select id="f-fam"></select></label><label>Màu<select id="f-color"></select></label><label>Vị trí<select id="f-state"></select></label><label>Năm sản xuất<select id="f-year"></select></label>
+  <label>Tuổi tồn<select id="f-age"></select></label><label>Phân loại BMW<select id="f-kind"><option value="">Tất cả</option><option>Fleet</option><option>XKT</option><option value="-">Không phải Fleet, XKT</option></select></label>
+  <label>Sắp xếp<select id="f-sort"><option value="days">Tồn lâu nhất trước</option><option value="model">Theo dòng xe</option><option value="unit">Theo showroom</option></select></label>
+ </div>
+ <div class="act"><p id="count" role="status"></p><div class="seg"><button id="m-list">Từng xe</button><button id="m-group">Gộp dòng xe, màu</button></div><button id="clear">Bỏ lọc</button><button id="xls" class="pri" hidden>Xuất Excel</button></div>
+ <p id="xmsg" class="mute" role="status"></p>
+ <div class="scroll"><table id="cars"></table></div>
+ <div class="pg" id="pager"><button id="prev">Trước</button><span id="pno"></span><button id="next">Sau</button></div>
+</section>
+<section id="v-hop-dong" hidden>
+ <h2 id="wlead"></h2><p class="mute">Các hợp đồng chưa ghi số khung trong tab HĐ TỒN, trừ hợp đồng đã hủy. Xe gợi ý cùng dòng, phiên bản và màu, còn tồn và chưa ai giữ; vui lòng kiểm tra lại nội thất và tùy chọn trước khi ghép.</p>
+ <div class="fil" style="max-width:320px;grid-template-columns:1fr"><label>Showroom<select id="w-unit"></select></label></div>
+ <div class="scroll"><table id="wait"></table></div>
+</section>
+<section id="v-doi-chieu" hidden>
+ <h2 id="ilead"></h2><p class="mute">Web chỉ chỉ ra chỗ lệch, không sửa Google Sheet. Người phụ trách file kiểm tra và sửa tại nguồn.</p>
+ <h3 style="margin:26px 0 8px" id="dhead"></h3><div class="scroll"><table id="diff"></table></div>
+ <h3 style="margin:32px 0 8px">Từng xe cần kiểm tra</h3><div class="scroll"><table id="iss"></table></div>
+</section>
+<section id="v-tai-khoan" hidden>
+ <div class="act"><h2 style="flex:1 1 200px" id="ulead">Tài khoản</h2><button class="pri" id="u-new">Tạo tài khoản</button></div>
+ <p class="mute" id="unote"></p>
+ <div class="fil" style="max-width:640px;grid-template-columns:2fr 1fr"><label>Tìm tên, tên đăng nhập<input id="uq" type="search" autocomplete="off"></label><label>Trạng thái<select id="us"><option value="">Tất cả</option><option value="cho">Chờ duyệt</option><option value="ok">Đang dùng</option><option value="khoa">Đã khóa</option></select></label></div>
+ <div class="scroll"><table id="users"></table></div>
+</section>
+</main></div>
+<style>
+dialog{width:min(640px,calc(100vw - 24px));max-height:92vh;border:0;border-radius:10px;padding:22px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#04101ecc}
+.dh{display:flex;gap:12px;justify-content:space-between;align-items:start}dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:16px 0;font-size:15px}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+#hold{background:var(--soft);margin:0 -22px -22px;padding:18px 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}form label{font-size:14px}#hold .w{grid-column:1/-1}form .act{margin:0}
+.hf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:500px){.hf{grid-template-columns:1fr}#hold{grid-template-columns:1fr}dl{grid-template-columns:100px 1fr}}
+</style>
+<dialog id="dlg" aria-labelledby="d-t"><div class="dh"><h2 id="d-t"></h2><button id="d-x">Đóng</button></div><dl id="d-dl"></dl>
+ <form id="hold"><h3 class="w">Giữ xe</h3><p class="w" id="h-msg" role="status" style="font-weight:600"></p><p class="w" id="h-who"></p><div class="w hf" id="h-fields"><label>Giữ đến hết ngày<input id="h-to" type="date"></label><label>Khách hàng (không bắt buộc)<input id="h-for" maxlength="120"></label><label class="w">Ghi chú<textarea id="h-note" rows="2" maxlength="500"></textarea></label></div>
+ <div class="act w"><button class="pri" id="h-save">Lưu giữ xe</button><button type="button" id="h-free">Bỏ giữ xe</button></div></form>
+</dialog>
+<dialog id="udlg" aria-labelledby="u-t"><div class="dh"><h2 id="u-t"></h2><button id="u-x">Đóng</button></div>
+ <form id="uform" class="pane"><label>Họ tên<input id="u-name" maxlength="80" required></label><label>Tên đăng nhập (chữ không dấu, số)<input id="u-user" autocomplete="off" autocapitalize="none"></label>
+ <label id="u-passb">Mật khẩu ban đầu (từ 8 ký tự)<input id="u-pass" type="password" autocomplete="new-password" minlength="8"></label>
+ <label>Cấp tài khoản<select id="u-role"><option value="nv">Nhân sự bán hàng</option><option value="tp">TP/PP</option><option value="admin">Admin</option></select></label><label>Showroom<select id="u-unit"></select></label><fieldset class="chk" id="u-brands"></fieldset>
+ <label id="u-stb">Trạng thái<select id="u-status"><option value="cho">Chờ duyệt</option><option value="ok">Đang dùng</option><option value="khoa">Đã khóa</option></select></label>
+ <p id="u-msg" role="status" class="err"></p><div class="act"><button class="pri" id="u-save">Lưu</button><button type="button" id="u-reset">Đặt lại mật khẩu</button><button type="button" id="u-del">Xóa tài khoản</button></div></form></dialog>
+<dialog id="pdlg" aria-labelledby="p-t"><div class="dh"><h2 id="p-t"></h2><button id="p-x">Đóng</button></div><form id="pform" class="pane"><label>Mật khẩu mới (từ 8 ký tự)<input id="p-new" type="password" autocomplete="new-password" minlength="8" required></label><p id="p-msg" role="status"></p><button class="pri">Lưu mật khẩu</button></form></dialog>
+<script src="vendor/supabase.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body></html>
