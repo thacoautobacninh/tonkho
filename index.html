@@ -47,7 +47,7 @@ main{padding-block:26px 60px}
 <div id="app" hidden>
 <header><div class="in">
  <div class="top"><div><h1>Quản trị tồn kho xe</h1><p id="src" role="status">Đang tải số liệu…</p></div><div class="who"><span id="who"></span><button id="reload" hidden>Lấy số liệu mới</button><button id="b-pass">Đổi mật khẩu</button><button id="logout">Đăng xuất</button></div></div>
- <nav aria-label="Các mục"><a href="#tong-quan">Tổng quan</a><a href="#xe">Danh sách xe</a><a href="#hop-dong" class="mgr">Hợp đồng chờ xe</a><a href="#doi-chieu" class="mgr">Đối chiếu</a><a href="#tai-khoan" class="mgr">Tài khoản<span id="pend"></span></a></nav>
+ <nav aria-label="Các mục"><a href="#tong-quan">Tổng quan</a><a href="#xe">Danh sách xe</a><a href="#hop-dong" class="mgr">Hợp đồng chờ xe</a><a href="#doi-chieu" class="mgr">Đối chiếu</a><a href="#tai-khoan" class="mgr">Tài khoản<span id="pend"></span></a><a href="#huong-dan">Hướng dẫn</a></nav>
 </div></header>
 <main class="in">
 <style>
@@ -109,6 +109,15 @@ section>h2{margin-bottom:6px}
  <div class="fil" style="max-width:640px;grid-template-columns:2fr 1fr"><label>Tìm tên, tên đăng nhập<input id="uq" type="search" autocomplete="off"></label><label>Trạng thái<select id="us"><option value="">Tất cả</option><option value="cho">Chờ duyệt</option><option value="ok">Đang dùng</option><option value="khoa">Đã khóa</option></select></label></div>
  <div class="scroll"><table id="users"></table></div>
 </section>
+<style>
+.gd{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px 48px;margin-top:20px}#g-toc{align-self:start;position:sticky;top:16px;display:grid;gap:2px}#g-toc button{all:unset;cursor:pointer;padding:8px 0;color:var(--blue);font-size:15px;line-height:1.35}#g-toc button:hover{text-decoration:underline}#g-toc button:focus-visible{outline:3px solid #f2a200}
+#g-body article{max-width:68ch;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line);scroll-margin-top:16px}#g-body h3{font-size:19px;margin-bottom:8px}#g-body ol,#g-body ul{margin:0 0 10px;padding-left:24px}#g-body li{margin-bottom:6px}#g-body ol+ul{background:var(--soft);border-radius:6px;padding:12px 16px 6px 34px;font-size:15px}
+@media(max-width:760px){.gd{grid-template-columns:1fr}#g-toc{position:static;background:var(--soft);border-radius:8px;padding:8px 16px}}
+</style>
+<section id="v-huong-dan" hidden>
+ <div class="act"><h2 style="flex:1 1 240px" id="g-t"></h2><label id="g-asb">Xem hướng dẫn của<select id="g-as"></select></label></div>
+ <div class="gd"><div id="g-toc" role="navigation" aria-label="Mục lục hướng dẫn"></div><div id="g-body"></div></div>
+</section>
 </main></div>
 <style>
 dialog{width:min(640px,calc(100vw - 24px));max-height:92vh;border:0;border-radius:10px;padding:22px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#04101ecc}
@@ -130,5 +139,6 @@ dialog{width:min(640px,calc(100vw - 24px));max-height:92vh;border:0;border-radiu
 <dialog id="pdlg" aria-labelledby="p-t"><div class="dh"><h2 id="p-t"></h2><button id="p-x">Đóng</button></div><form id="pform" class="pane"><label>Mật khẩu mới (từ 8 ký tự)<input id="p-new" type="password" autocomplete="new-password" minlength="8" required></label><p id="p-msg" role="status"></p><button class="pri">Lưu mật khẩu</button></form></dialog>
 <script src="vendor/supabase.js?v=1"></script>
 <script src="core.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="guide.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body></html>

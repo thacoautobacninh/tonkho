@@ -168,10 +168,23 @@ const pwOpen = u => { pwFor = u; $('p-t').textContent = u ? 'Đặt lại mật 
 $('u-reset').onclick = () => pwOpen(cur); $('b-pass').onclick = () => pwOpen(null); $('p-x').onclick = () => $('pdlg').close();
 $('pform').onsubmit = async e => { e.preventDefault(); $('p-msg').textContent = 'Đang lưu…'; try { if (pwFor) await api('tk-users', { op: 'password', id: pwFor.id, password: $('p-new').value }); else { const { error } = await db.auth.updateUser({ password: $('p-new').value }); if (error) throw new Error(/different/i.test(error.message) ? 'Mật khẩu mới phải khác mật khẩu cũ' : 'Chưa đổi được mật khẩu, vui lòng đăng nhập lại rồi thử'); } $('p-new').value = ''; $('p-msg').textContent = 'Đã lưu mật khẩu mới.'; } catch (x) { $('p-msg').textContent = x.message + '.'; } };
 
+/* ---------- Hướng dẫn: mỗi cấp đọc phần của mình; quản lý xem được cả phần của cấp dưới ---------- */
+const LEVELS = ['admin', 'tp', 'nv']; let gAs = '';
+function guide() {
+  const can = LEVELS.slice(LEVELS.indexOf(me.role)); if (!can.includes(gAs)) gAs = me.role;
+  $('g-asb').hidden = can.length < 2; $('g-as').innerHTML = can.map(r => `<option value="${r}">${ROLE[r]}</option>`).join(''); $('g-as').value = gAs;
+  const G = GUIDE.filter(x => x[0].includes(gAs[0])); $('g-t').textContent = 'Hướng dẫn cho ' + ROLE[gAs];
+  $('g-toc').innerHTML = G.map((x, i) => `<button data-g="${i}">${E(x[1])}</button>`).join('');
+  const li = L => L.map(s => `<li>${E(s)}</li>`).join('');
+  $('g-body').innerHTML = G.map((x, i) => `<article id="g-${i}"><h3>${E(x[1])}</h3>${x[2].length ? `<ol>${li(x[2])}</ol>` : ''}<ul>${li(x[3])}</ul></article>`).join('');
+}
+$('g-as').onchange = e => { gAs = e.target.value; guide(); };
+$('g-toc').onclick = e => { const b = e.target.closest('[data-g]'); if (b) $('g-' + b.dataset.g).scrollIntoView(); };
+
 /* ---------- Điều hướng, bộ lọc ---------- */
-const VIEWS = { 'tong-quan': overview, xe: () => { options(); cars(); }, 'hop-dong': contracts, 'doi-chieu': checks, 'tai-khoan': accounts };
-const view = () => { const v = location.hash.slice(1); return v in VIEWS && (mgr() || v === 'tong-quan' || v === 'xe') ? v : 'tong-quan'; };
-function render() { const v = view(); for (const k in VIEWS) $('v-' + k).hidden = k !== v; nav(); if (M) VIEWS[v](); }
+const VIEWS = { 'tong-quan': overview, xe: () => { options(); cars(); }, 'hop-dong': contracts, 'doi-chieu': checks, 'tai-khoan': accounts, 'huong-dan': guide };
+const view = () => { const v = location.hash.slice(1); return v in VIEWS && (mgr() || v === 'tong-quan' || v === 'xe' || v === 'huong-dan') ? v : 'tong-quan'; };
+function render() { const v = view(); for (const k in VIEWS) $('v-' + k).hidden = k !== v; nav(); if (v === 'huong-dan') guide(); else if (M) VIEWS[v](); }
 function nav() { const v = view(); document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 function go(f) { st.f = { ...F0, ...f }; st.page = 0; if (view() === 'xe') render(); else location.hash = 'xe'; }
@@ -210,7 +223,7 @@ async function load() {
   const r = await rpc('tk_data', { p_sold: soldLoaded && mgr() });
   holds = Object.fromEntries(r.holds.map(h => [h.vin, h])); M = build(r); $('pend').textContent = r.pending ? ` (${r.pending})` : '';
   const s = r.sync || {}; $('src').textContent = s.at ? `Số liệu Google Sheets lúc ${clock(s.at)}.` + (s.err ? ` Lần cập nhật ${clock(s.err_at)} bị lỗi${mgr() ? ': ' + s.err : ''}.` : '') : 'Chưa có số liệu.';
-  if (view() !== 'tai-khoan') render(); else nav();
+  if (view() !== 'tai-khoan' && view() !== 'huong-dan') render(); else nav();
 }
 $('reload').onclick = async () => { if (loading) return; loading = true; $('reload').disabled = true; $('src').textContent = 'Đang lấy số liệu mới từ Google Sheets…'; try { await api('tk-sync', {}); await load(); } catch (e) { await load().catch(() => {}); $('src').textContent = e.message + '.'; } finally { loading = false; $('reload').disabled = false; } };
 const poll = () => { if (me && !document.hidden && !$('dlg').open) load().catch(() => {}); };
